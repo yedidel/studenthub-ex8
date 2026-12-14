@@ -10,6 +10,9 @@ from services import CourseService
 from student import Student
 
 
+# 🐍 פייתון: @dataclass כותב בשבילנו __init__, __repr__ ו-__eq__ לפי השדות שלמטה.
+#    PricedCourse(id="101", name=..., ...) עובד בלי שכתבנו __init__.
+#    frozen=True: אחרי היצירה אי אפשר לשנות שדה (course.price = 0 -> חריגה). אובייקט ערך, בטוח להעביר.
 @dataclass(frozen=True)
 class PricedCourse:
     id: str
@@ -33,7 +36,10 @@ class CatalogService:
         courses = self._courses.find_courses_by_dept(dept)
         if courses is None:
             return None
+        # 🐍 פייתון: "א if תנאי else ב" = if/else בתוך ביטוי. בלי סטודנט -> אין אסטרטגיה (None).
         strategy = self._policy(student, dept) if student else None
+        # 🐍 [PricedCourse(...) for course in courses] = PricedCourse אחד לכל קורס (list comprehension).
+        #    id=..., name=...: ארגומנטים עם שם. אותו דבר כמו לפי הסדר, אבל קריא ובלי טעויות סדר.
         return [
             PricedCourse(
                 id=course["id"],

@@ -12,6 +12,9 @@ from student import Student
 
 
 # ---------- קורסים ----------
+# 🐍 פייתון: "..." (Ellipsis) = גוף ריק. ב-Protocol רק מתארים חתימה, לא מממשים.
+#    "-> list[dict] | None" = רמז טיפוס: מחזיר רשימה של מילונים, או None.
+#    פייתון לא אוכף רמזים. הם תיעוד שגם VS Code מבין (השלמה אוטומטית, אזהרות).
 class ICourseRepository(Protocol):
     def departments(self) -> list[str]:
         """שמות כל המחלקות (גם מחלקה בלי קורסים)."""
@@ -36,6 +39,24 @@ class InMemoryCourseRepository:
         if dept not in self._db:
             return None
         # עותקים: מי שמקבל את הרשימה לא יכול לשנות בטעות את "בסיס הנתונים"
+        #
+        # 🐍 פייתון, מבחוץ פנימה:
+        #    [ ... for course in self._db[dept]]  רשימה חדשה, איבר אחד לכל קורס (list comprehension)
+        #    {**course, ...}                      מילון חדש. ** "שופך" לתוכו את כל המפתחות והערכים של course
+        #    "prereqs": list(course["prereqs"])   מפתח שמופיע אחרי השפיכה דורס אותה. list(...) = רשימה חדשה
+        #
+        #    למה צריך גם את list(...)? כי {**course} מעתיק רק את המילון ("עותק רדוד").
+        #    הרשימה שבתוכו הייתה נשארת אותה רשימה, משותפת למקור ולעותק:
+        #        b = {**a};  b["prereqs"].append("999")   ->  גם a["prereqs"] השתנה!
+        #
+        #    אותו דבר בכתיבה ארוכה:
+        #        result = []
+        #        for course in self._db[dept]:
+        #            new_course = dict(course)                         # עותק של המילון
+        #            new_course["prereqs"] = list(course["prereqs"])   # עותק של הרשימה שבתוכו
+        #            result.append(new_course)
+        #        return result
+        #    (ובשורה אחת, לכל עומק: copy.deepcopy(self._db[dept]))
         return [{**course, "prereqs": list(course["prereqs"])} for course in self._db[dept]]
 
 
@@ -48,6 +69,8 @@ class IStudentRepository(Protocol):
 
 class InMemoryStudentRepository:
     def __init__(self, rows: list[dict]):
+        # 🐍 פייתון: {מפתח: ערך for row in rows} בונה מילון (dict comprehension): id -> Student.
+        #    row.get("is_excellent", False) = הערך, או False אם אין מפתח כזה (במקום KeyError).
         self._students = {row["id"]: Student(row["id"], row["name"], row["department"],
                                              is_excellent=row.get("is_excellent", False))
                           for row in rows}
@@ -56,4 +79,4 @@ class InMemoryStudentRepository:
         return list(self._students.values())
 
     def get(self, student_id: str) -> Student | None:
-        return self._students.get(student_id)
+        return self._students.get(student_id)       # .get: None אם אין סטודנט כזה (ולא KeyError)

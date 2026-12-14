@@ -35,6 +35,17 @@ python set_price.py 101 80     # טרמינל 3: משנה מחיר ישירות 
 | לקוח PyQt | `app_remote.py`, `api_client.py`, `gui_main.py`, `course_presenter.py`, ... | ממעבדות 6–7, ללא שינוי |
 | בדיקות | `test_repositories.py` (בדיקות חוזה), `test_server.py`, `test_decorators.py`, ... | |
 
+## 🐍 פינת פייתון
+בקוד יש הערות שמתחילות ב-`🐍 פייתון`. הן מסבירות תחביר שאולי עוד לא פגשתם: `{**course, ...}` (העתקת מילון), `*args, **kwargs`, פונקציה בתוך פונקציה (closure), Decorator עם פרמטרים, `@dataclass`, `with` ו-`@contextmanager`. מומלץ לקרוא אותן לפני שמתחילים. חיפוש ב-VS Code: Ctrl+Shift+F, ‏`🐍`.
+
+| קובץ | מה מוסבר |
+|---|---|
+| `repositories.py` | `Protocol`, רמזי טיפוס, עותק "רדוד" מול עותק מלא, dict comprehension, `.get` |
+| `catalog_service.py` | `@dataclass(frozen=True)`, `x if cond else y`, list comprehension |
+| `routes/catalog.py`, `routes/students.py` | closure (Blueprint factory), `asdict`, `**` בתוך מילון |
+| `decorators.py` | `*args, **kwargs`, `*fields`, שלוש הקומות של Decorator עם פרמטרים, `any(...)` |
+| `sqlite_repository.py` | `with` ו-`@contextmanager`, `(dept,)`, `enumerate`, `@staticmethod` |
+
 ## הכללים
 1. **אובייקטים נוצרים רק ב-Composition Root** (`create_app` או `__main__`). אין משתנים גלובליים של שירותים, ואין `monkeypatch` על קוד שלנו.
 2. **כל שכבה מדברת רק עם השכבה שמתחתיה**, דרך חוזה (Protocol). שירות לא מייבא את Flask. Route לא כותב SQL.

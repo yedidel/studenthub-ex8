@@ -30,6 +30,12 @@ class SqliteCourseRepository:
         with self._connect() as db:
             db.executescript(SCHEMA)
 
+    # 🐍 פייתון: @contextmanager הופך פונקציה עם yield למשהו שכותבים אחרי with:
+    #        with self._connect() as db:   <- רץ מה שלפני ה-yield (connect). db = מה שה-yield מוסר
+    #            db.execute(...)            <- הגוף של ה-with רץ "בתוך" ה-yield
+    #                                       <- ביציאה, גם בחריגה: רץ מה שאחרי ה-yield (finally: close)
+    #    ו-"with db:" הפנימי (של sqlite3): commit אם הגוף הצליח, rollback אם הייתה חריגה.
+    #    כך אי אפשר "לשכוח" לסגור חיבור, גם כשיש return באמצע.
     @contextmanager
     def _connect(self):
         """חיבור קצר לכל פעולה: commit בסוף (או rollback בשגיאה), ותמיד close.
@@ -48,10 +54,14 @@ class SqliteCourseRepository:
             if db.execute("SELECT COUNT(*) FROM departments").fetchone()[0]:
                 return
             for dept, courses in data.items():
+                # 🐍 (dept,) = tuple עם איבר אחד. בלי הפסיק, (dept) הוא סתם dept בסוגריים.
+                #    ה-? מתמלא מה-tuple. אף פעם לא f-string בתוך SQL (SQL Injection).
                 db.execute("INSERT INTO departments VALUES (?)", (dept,))
                 for course in courses:
                     db.execute("INSERT INTO courses VALUES (?, ?, ?, ?)",
                                (course["id"], dept, course["name"], course["price"]))
+                    # 🐍 enumerate: זוגות (מיקום, ערך): ["202", "101"] -> (0, "202"), (1, "101").
+                    #    executemany: אותה פקודה לכל tuple ברשימה.
                     db.executemany("INSERT INTO prereqs VALUES (?, ?, ?)",
                                    [(course["id"], p, i) for i, p in enumerate(course["prereqs"])])
 
@@ -70,7 +80,7 @@ class SqliteCourseRepository:
                      "prereqs": self._prereqs_of(db, row["id"]), "price": row["price"]}
                     for row in rows]
 
-    @staticmethod
+    @staticmethod       # 🐍 מתודה בלי self: לא צריכה את האובייקט, רק עוזרת למחלקה
     def _prereqs_of(db, course_id: str) -> list[str]:
         rows = db.execute("SELECT prereq_id FROM prereqs WHERE course_id = ? ORDER BY position",
                           (course_id,))

@@ -52,6 +52,9 @@ def student_routes(cart: CartService, students: IStudentRepository) -> Blueprint
         # AddResult -> שפה של HTTP. זה כן התפקיד של הקונטרולר.
         if result is AddResult.ADDED:
             location = f"/api/v1/students/{student.id}/cart"
+            # 🐍 פייתון: {"result": ..., **cart_json(student)} = מילון חדש: "result", ואחריו כל המפתחות
+            #    של העגלה (student_id, items, count, total). ** "שופך" מילון לתוך מילון.
+            #    return עם שלושה ערכים (tuple): גוף, קוד סטטוס, כותרות. Flask מבין את הצורה הזו.
             return jsonify({"result": result.value, **cart_json(student)}), 201, {"Location": location}
         if result is AddResult.ALREADY_IN_CART:
             return jsonify({"result": result.value,

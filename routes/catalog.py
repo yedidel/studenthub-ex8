@@ -13,6 +13,9 @@ from repositories import IStudentRepository
 
 
 def catalog_routes(catalog: CatalogService, students: IStudentRepository) -> Blueprint:
+    # 🐍 פייתון: פונקציה בתוך פונקציה. הנתיבים שמוגדרים כאן "זוכרים" את catalog ו-students
+    #    גם אחרי ש-catalog_routes סיימה לרוץ (closure). כך כל נתיב מכיר את השירותים שלו,
+    #    בלי משתנה גלובלי. קריאה נוספת ל-catalog_routes = נתיבים חדשים, עם שירותים אחרים.
     bp = Blueprint("catalog", __name__)
 
     @bp.get("/departments")
@@ -39,6 +42,6 @@ def catalog_routes(catalog: CatalogService, students: IStudentRepository) -> Blu
         # 3. תשובת HTTP
         if courses is None:
             return jsonify({"error": f"Department '{dept}' not found"}), 404
-        return jsonify([asdict(course) for course in courses]), 200
+        return jsonify([asdict(course) for course in courses]), 200   # 🐍 asdict: dataclass -> dict, ש-jsonify יודע להמיר
 
     return bp
